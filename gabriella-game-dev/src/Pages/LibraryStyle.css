@@ -2,16 +2,7 @@
   box-sizing: border-box;
 }
 
-.libraryCard
-{
-   transform: rotate(2deg);
-   width: min(300px,90%);
-   height:min(400px,50vh);
-   overflow-y:auto;
-   display:flex;
-   background-color: #b39b71;
-   scrollbar-color: #b39b71 #49210f;
-}
+
 
 
 .Library {
@@ -50,18 +41,33 @@
     width: min(100vw, calc(100vh * 1080 / 1920));
     aspect-ratio: 1080 / 1920;
     flex: 0 0 auto;
-    background-image: url("../Assets/LibraryBackground.png");
+
+    overflow: hidden;
+
     background-repeat: no-repeat;
     background-position: center;
     background-size: 100% 100%;
+    background-color: #1c0e0c;
+    z-index: 1;
+    
+}
+.LibNavBar{
+    background-image: url("../Assets/NavBar.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
 
+    width: 100%;
+    aspect-ratio: 360 / 132; /* Replace with your PNG's actual ratio */
     z-index: 2;
 }
 .LibScrollButton {
     position: absolute;
+    
     left: 14%;
     top: 14%;
      width: 27%;
+    z-index: 11;
 }
 
 
@@ -71,4 +77,56 @@
 
     left: 30%;
     top: 20%;
+}
+
+.bookContainer {
+    position: absolute;
+    left: 10%;
+    top: 25%;
+    width: 80%;
+    height: 65%;
+
+    overflow: auto;
+
+    display: grid;
+    grid-template-columns: repeat(3, 150px);
+    grid-auto-rows: 150px;
+
+    gap: 8px;
+    padding: 15px;
+
+    align-content: start;
+}
+
+.bookContainer img {
+    width: 150px;
+    height: 210px;
+    object-fit: contain;
+    filter: drop-shadow(5px 8px 5px rgba(0,0,0,0.4));
+}
+
+/* PC - scrollbar visible */
+.bookContainer {
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #b39b71 #1c0e0c;
+}
+
+.bookContainer::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+    height: 8px;
+    scrollbar-color: #b39b71 #1c0e0c;
+}
+
+/* Mobile - scrollbar hidden */
+@media (max-width: 700px) {
+    .bookContainer {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .bookContainer::-webkit-scrollbar {
+        display: none;
+    }
 }

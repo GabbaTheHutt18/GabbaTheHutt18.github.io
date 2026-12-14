@@ -1,85 +1,77 @@
-import { useMemo, useState } from "react";
+
+import { useState } from "react";
 import { createPortal } from "react-dom";
 
-import projects from "./Data/Projects.json";
 import Project from "./Project/Project";
-
 import ProjectFilters from "./ProjectFilters";
 import FilteredProjects from "./FilteredProjects";
 
-import "./LibraryCardStyle.css"
+import "./LibraryCardStyle.css";
 
-import { filterProjects } from "./Utils/FilterProject";
+function LibraryCard({
+    projects,
+    languages,
+    software,
+    selectedLanguages,
+    selectedSoftware,
+    setSelectedLanguages,
+    setSelectedSoftware,
+    resetFilters
+}) {
+    const [visible, setModal] = useState(false);
+    const [selectedProject, setSelectedProject] = useState(null);
 
-function LibraryCard() {
-  const [selectedLanguages, setSelectedLanguages] = useState([]);
-  const [selectedSoftware, setSelectedSoftware] = useState([]);
-  const [selectedProject, setSelectedProject] = useState(null);
+    const toggleVisibility = () => {
+        setModal(!visible);
+    };
 
-  const languages = useMemo(() => {
-    return [
-      ...new Set(
-        projects.flatMap((project) => project.languages)
-      ),
-    ].sort();
-  }, []);
+    return (
+        <>
+            {createPortal(
+                <div className={`libraryModal ${visible ? "open" : ""}`}>
+                    <button
+                        className="openButton"
+                        onClick={toggleVisibility}
+                    >
+                        {visible ? "CLOSE" : "FILTERS"}
+                    </button>
 
-  const software = useMemo(() => {
-    return [
-      ...new Set(
-        projects.flatMap((project) => project.software)
-      ),
-    ].sort();
-  }, []);
+                    <div className="card">
+                        <div className="filters">
+                            <ProjectFilters
+                                languages={languages}
+                                software={software}
+                                selectedLanguages={selectedLanguages}
+                                selectedSoftware={selectedSoftware}
+                                setSelectedLanguages={setSelectedLanguages}
+                                setSelectedSoftware={setSelectedSoftware}
+                                onReset={resetFilters}
+                            />
+                        </div>
 
-  const filteredProjects = useMemo(() => {
-    return filterProjects(
-      projects,
-      selectedLanguages,
-      selectedSoftware
+                        <div className="projects">
+                            <FilteredProjects
+                                projects={projects}
+                                onProjectClick={setSelectedProject}
+                                bool={true}
+                            />
+                        </div>
+                    </div>
+                </div>,
+                document.body
+            )}
+
+            {selectedProject &&
+                createPortal(
+                    <Project
+                        project={selectedProject}
+                        onClose={() => setSelectedProject(null)}
+                    />,
+                    document.body
+                )
+            }
+        </>
     );
-  }, [selectedLanguages, selectedSoftware]);
-
-  function resetFilters() {
-    setSelectedLanguages([]);
-    setSelectedSoftware([]);
-  }
-
-  return (
-    <>
-      <div className="card">
-      <div className="filters">
-        <ProjectFilters
-          languages={languages}
-          software={software}
-          selectedLanguages={selectedLanguages}
-          selectedSoftware={selectedSoftware}
-          setSelectedLanguages={setSelectedLanguages}
-          setSelectedSoftware={setSelectedSoftware}
-          onReset={resetFilters}/>
-         </div>
-      <div className="projects">
-        <FilteredProjects
-          projects={filteredProjects}
-          onProjectClick={setSelectedProject}
-        />
-      </div>
-     
-      
-       
-      </div>
-       {selectedProject &&
-        createPortal(
-          <Project
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />,
-          document.body
-        )}
-</>
-      
-   
-  );
 }
 
 export default LibraryCard;
